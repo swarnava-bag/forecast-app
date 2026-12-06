@@ -21,8 +21,16 @@ const surface: React.CSSProperties = { background: "var(--atlas-surface)", borde
 const mono = "font-mono uppercase";
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const labelOf = (key: string) => { const [y, m] = key.split("-").map(Number); return `${MON[m - 1]} ${y}`; };
-// past 3 + current + next 3 months, so you can re-run an old month or set up a new one
-const MONTH_OPTIONS = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 3 + i); const y = d.getFullYear(), m = d.getMonth() + 1; return `${y}-${String(m).padStart(2, "0")}`; }).reverse();
+// Every month from Apr 2026 (first tracked month) through next 3 months, newest
+// first — so any past month can be viewed / re-run and a new one set up.
+const FIRST_MONTH = { y: 2026, m: 4 };
+const MONTH_OPTIONS = (() => {
+  const out: string[] = [];
+  const end = new Date(); end.setDate(1); end.setMonth(end.getMonth() + 3);
+  const d = new Date(FIRST_MONTH.y, FIRST_MONTH.m - 1, 1);
+  while (d <= end) { out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`); d.setMonth(d.getMonth() + 1); }
+  return out.reverse();
+})();
 const CURRENT_MONTH = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })();
 type Slot = "forecast" | "so" | "stn" | "shipsheet";
 const SLOTS: { k: Slot; label: string; hint: string; required: boolean }[] = [
